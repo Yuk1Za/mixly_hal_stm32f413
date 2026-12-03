@@ -39,6 +39,7 @@
     </block>
     <block type="hal_serial_avail"></block>
     <block type="hal_serial_cmd"></block>
+    <block type="hal_serial_bad"></block>
     <block type="hal_serial_byte"></block>
     <block type="hal_serial_line_is"></block>
     <block type="hal_serial_newline"></block>

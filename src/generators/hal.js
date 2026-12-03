@@ -177,6 +177,14 @@ export const hal_serial_cmd = function (_, generator) {
     return ["(s_serial_last == '" + ch + "')", generator.ORDER_EQUALITY];
 };
 
+/* 白名单：收到的字符不在给定字符串里为真（CR/LF 不算非法） */
+export const hal_serial_bad = function (_, generator) {
+    ensureSerialRx(generator);
+    var t = cEscape(this.getFieldValue('TEXT') || '');
+    return ['(s_serial_last >= 0 && s_serial_last != 13 && s_serial_last != 10'
+        + ' && strchr("' + t + '", s_serial_last) == NULL)', generator.ORDER_ATOMIC];
+};
+
 export const hal_serial_byte = function (_, generator) {
     ensureSerialRx(generator);
     return ['s_serial_last', generator.ORDER_ATOMIC];

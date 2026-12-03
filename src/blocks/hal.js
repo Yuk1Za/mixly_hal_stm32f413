@@ -219,6 +219,18 @@ export const hal_serial_cmd = {
     }
 };
 
+export const hal_serial_bad = {
+    init: function () {
+        this.setColour(HUE);
+        this.appendDummyInput("")
+            .appendField('串口字符不在')
+            .appendField(new Blockly.FieldTextInput('RG!'), 'TEXT')
+            .appendField('里');
+        this.setOutput(true, Boolean);
+        this.setTooltip('白名单判断：收到的字符不在这几个字符里就为真。回车/换行不算非法。配合「串口可用字节数 > 0」使用');
+    }
+};
+
 export const hal_serial_byte = {
     init: function () {
         this.setColour(HUE);
