@@ -1,6 +1,7 @@
 <%= htmlWebpackPlugin.tags.headTags.join('\n') %>
 <xml>
   <category name="HAL 板载" id="catHAL" colour="210">
+    <block type="hal_on_start"></block>
     <block type="hal_led"></block>
     <block type="hal_led_all"></block>
     <block type="hal_pwm">

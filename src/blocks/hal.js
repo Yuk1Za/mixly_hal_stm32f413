@@ -13,6 +13,18 @@ const ONOFF_DROPDOWN = [
     ['灭', '0']
 ];
 
+export const hal_on_start = {
+    init: function () {
+        this.setColour(HUE);
+        this.appendDummyInput("")
+            .appendField('上电执行一次');
+        this.appendStatementInput('DO');
+        this.setPreviousStatement(true, null);
+        this.setNextStatement(true, null);
+        this.setTooltip('里面的积木只在初始化时跑一次（生成到 app_init / USER CODE 2），适合上电打印、赋初值');
+    }
+};
+
 export const hal_led = {
     init: function () {
         this.setColour(HUE);

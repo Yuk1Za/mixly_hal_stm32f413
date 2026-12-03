@@ -257,6 +257,15 @@ export const hal_every_do = function (_, generator) {
         + '}\n';
 };
 
+/* 上电执行一次：内容并进 setups_，由生成器放到 app_init / USER CODE 2 */
+export const hal_on_start = function (_, generator) {
+    var body = generator.statementToCode(this, 'DO');
+    if (body && body.trim()) {
+        generator.setups_['setup_hal_on_start'] = body.replace(/\s+$/, '');
+    }
+    return '';
+};
+
 /* ---------------- 状态机 ----------------
    一个变量当状态，每个「状态机」积木声明一条转移规则。
    进入某状态时记起点，到点就切到下一状态并重置起点；
