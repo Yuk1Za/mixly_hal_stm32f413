@@ -1,7 +1,6 @@
 <%= htmlWebpackPlugin.tags.headTags.join('\n') %>
 <xml>
-  <category name="HAL 板载" id="catHAL" colour="210">
-    <block type="hal_on_start"></block>
+  <category name="灯" id="catHalLed" colour="210">
     <block type="hal_led"></block>
     <block type="hal_led_all"></block>
     <block type="hal_pwm">
@@ -10,8 +9,12 @@
     <block type="hal_breath">
       <value name="PERIOD"><shadow type="math_number"><field name="NUM">2</field></shadow></value>
     </block>
+  </category>
+  <category name="按键" id="catHalBtn" colour="30">
     <block type="hal_button"></block>
     <block type="hal_button_isr"></block>
+  </category>
+  <category name="定时" id="catHalTime" colour="190">
     <block type="hal_delay_ms">
       <value name="MS"><shadow type="math_number"><field name="NUM">500</field></shadow></value>
     </block>
@@ -21,10 +24,12 @@
     <block type="hal_every_do">
       <value name="MS"><shadow type="math_number"><field name="NUM">500</field></shadow></value>
     </block>
-    <block type="hal_sm"></block>
     <block type="hal_every_ms">
       <value name="MS"><shadow type="math_number"><field name="NUM">500</field></shadow></value>
     </block>
+    <block type="hal_sm"></block>
+  </category>
+  <category name="串口" id="catHalUart" colour="270">
     <block type="hal_print"></block>
     <block type="hal_print_num">
       <value name="VALUE"><shadow type="math_number"><field name="NUM">0</field></shadow></value>
@@ -37,11 +42,16 @@
     <block type="hal_serial_byte"></block>
     <block type="hal_serial_line_is"></block>
     <block type="hal_serial_newline"></block>
+  </category>
+  <category name="定时器中断" id="catHalTimer" colour="120">
     <block type="hal_timer_start">
       <value name="MS"><shadow type="math_number"><field name="NUM">200</field></shadow></value>
     </block>
-    <block type="hal_timer_isr"></block>
     <block type="hal_tick_count"></block>
+    <block type="hal_timer_isr"></block>
+  </category>
+  <category name="初始化" id="catHalInit" colour="60">
+    <block type="hal_on_start"></block>
   </category>
   <category name="控制" id="catControl" colour="120">
     <block type="controls_if"></block>
