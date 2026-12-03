@@ -1,3 +1,5 @@
+import { Variables } from 'blockly/core';
+
 /**
  * 硬件类积木的 HAL 生成器
  * 引脚/定时器分配与 D:\fz\stm32\temp 的 CubeMX 配置对应：
@@ -255,4 +257,41 @@ export const hal_every_do = function (_, generator) {
         + body
         + '    }\n'
         + '}\n';
+};
+
+/* ---------------- 状态机 ----------------
+   一个变量当状态，每个「状态机」积木声明一条转移规则。
+   进入某状态时记起点，到点就切到下一状态并重置起点；
+   全程只比较 HAL_GetTick()，不占用时间、不阻塞。 */
+function ensureStateMachine(generator, key) {
+    generator.definitions_['hal_sm_' + key] =
+        '/* ---- 状态机（非阻塞，靠 HAL_GetTick 推进） ---- */\n'
+        + 'static uint32_t hal_sm_' + key + '_t0 = 0;\n'
+        + 'static int      hal_sm_' + key + '_started = 0;\n'
+        + 'static void hal_sm_' + key
+        + '(int cur, int want, uint32_t dur_ms, int next, volatile int *state)\n'
+        + '{\n'
+        + '    if (cur != want) {\n'
+        + '        return;\n'
+        + '    }\n'
+        + '    if (!hal_sm_' + key + '_started) {\n'
+        + '        hal_sm_' + key + '_t0 = HAL_GetTick();\n'
+        + '        hal_sm_' + key + '_started = 1;\n'
+        + '        return;\n'
+        + '    }\n'
+        + '    if ((uint32_t)(HAL_GetTick() - hal_sm_' + key + '_t0) >= dur_ms) {\n'
+        + '        *state = next;\n'
+        + '        hal_sm_' + key + '_t0 = HAL_GetTick();\n'
+        + '    }\n'
+        + '}\n';
+}
+
+export const hal_sm = function (_, generator) {
+    var name = generator.variableDB_.getName(this.getFieldValue('VAR'), Variables.NAME_TYPE);
+    var cur = this.getFieldValue('CUR');
+    var ms = this.getFieldValue('MS');
+    var next = this.getFieldValue('NEXT');
+    var key = name.replace(/[^A-Za-z0-9_]/g, '_');
+    ensureStateMachine(generator, key);
+    return 'hal_sm_' + key + '(' + name + ', ' + cur + ', ' + ms + 'UL, ' + next + ', &' + name + ');\n';
 };

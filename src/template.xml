@@ -17,6 +17,7 @@
     <block type="hal_every_do">
       <value name="MS"><shadow type="math_number"><field name="NUM">500</field></shadow></value>
     </block>
+    <block type="hal_sm"></block>
     <block type="hal_every_ms">
       <value name="MS"><shadow type="math_number"><field name="NUM">500</field></shadow></value>
     </block>

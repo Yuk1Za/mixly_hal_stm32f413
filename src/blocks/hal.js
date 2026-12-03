@@ -98,6 +98,25 @@ export const hal_every_do = {
     }
 };
 
+export const hal_sm = {
+    init: function () {
+        this.setColour(HUE);
+        this.appendDummyInput("")
+            .appendField('状态机')
+            .appendField(new Blockly.FieldVariable('state'), 'VAR');
+        this.appendDummyInput("")
+            .appendField('状态')
+            .appendField(new Blockly.FieldNumber(0, -9999, 9999, 1), 'CUR')
+            .appendField('持续')
+            .appendField(new Blockly.FieldNumber(5000, 0, 600000, 1), 'MS')
+            .appendField('毫秒 → 切到')
+            .appendField(new Blockly.FieldNumber(1, -9999, 9999, 1), 'NEXT');
+        this.setPreviousStatement(true, null);
+        this.setNextStatement(true, null);
+        this.setTooltip('当前状态等于「状态」且持续时间够了，就把变量切到「切到」的值。放主循环里，不用延时');
+    }
+};
+
 export const hal_button = {
     init: function () {
         this.setColour(HUE);

@@ -14,7 +14,7 @@
 
 | 分类 | 内容 |
 |---|---|
-| **HAL 板载** | 灯 LD1/LD2/LD3（PWM，占空比 0–1000）、三灯全亮灭、USER 键轮询、USER 键中断、延时 ms / µs、**每 n 毫秒（布尔）**、**每 n 毫秒执行（容器）**、串口打印 / 打印数值 / 打印文本+数值、串口可用字节数 / 收到字符 / 最后字节 / **收到字符串** / **有新的一行**、定时器每 n ms / 中断体 / 中断次数 |
+| **HAL 板载** | 灯 LD1/LD2/LD3（PWM，占空比 0–1000）、三灯全亮灭、USER 键轮询、USER 键中断、延时 ms / µs、**每 n 毫秒（布尔）**、**每 n 毫秒执行（容器）**、**状态机**、串口打印 / 打印数值 / 打印文本+数值、串口可用字节数 / 收到字符 / 最后字节 / **收到字符串** / **有新的一行**、定时器每 n ms / 中断体 / 中断次数 |
 | 控制 | if / while / for / switch / do-while / break / 结束程序 / 软复位 / 开中断 / 关中断 |
 | 数学 | 数字、四则（含取余）、位运算、三角函数、取整、最大最小、constrain、map、random |
 | 逻辑 | 比较、与或、取反、布尔、null |
@@ -26,6 +26,50 @@
 - **没有「文本」分类**：Arduino 的文本积木依赖 `String` 类，HAL 工程里没有；需要动态文本用「串口打印 文本 + 数值」。
 - **无阻塞延时**：「每 n 毫秒执行」是容器型定时器，到点才执行里面的积木，主循环不会被卡住，按键/串口照常响应。
 - **按键中断自带两级去抖**：50 ms 时间窗 + 「松开后才重新允许中断」的状态机，一次按下只算一次。
+
+## 时序控制：三种非阻塞写法
+
+都不占用 CPU、不阻塞主循环，按键和串口随时能响应。
+
+**1. 周期触发（布尔）**：`每 500 毫秒` → 放在 `如果` 里做条件
+
+**2. 周期执行（容器）**：`每 500 毫秒执行 { ... }` → 到点才跑里面的积木
+
+**3. 状态机**：`状态机 [state]：状态 0 持续 5000 毫秒 → 切到 1`
+
+适合「绿 5 s → 蓝 1 s → 红 5 s」这类按顺序持续的场景。先在变量分类里声明一个全局 int（如 `state`，初值 0），然后每条转移一行：
+
+```
+状态机 state：状态 0 持续 5000 毫秒 → 切到 1
+状态机 state：状态 1 持续 1000 毫秒 → 切到 2
+状态机 state：状态 2 持续 5000 毫秒 → 切到 0
+
+如果 state = 0 → LD1 亮、LD2 灭、LD3 灭
+如果 state = 1 → LD1 灭、LD2 亮、LD3 灭
+如果 state = 2 → LD1 灭、LD2 灭、LD3 亮
+```
+
+生成的代码：
+
+```c
+static uint32_t hal_sm_state_t0 = 0;
+static int      hal_sm_state_started = 0;
+static void hal_sm_state(int cur, int want, uint32_t dur_ms, int next, volatile int *state)
+{
+    if (cur != want)                    { return; }                 /* 不是这个状态，不管 */
+    if (!hal_sm_state_started)          { hal_sm_state_t0 = HAL_GetTick(); hal_sm_state_started = 1; return; }
+    if (HAL_GetTick() - hal_sm_state_t0 >= dur_ms) {
+        *state = next;
+        hal_sm_state_t0 = HAL_GetTick();
+    }
+}
+...
+hal_sm_state(state, 0, 5000UL, 1, &state);
+hal_sm_state(state, 1, 1000UL, 2, &state);
+hal_sm_state(state, 2, 5000UL, 0, &state);
+```
+
+同一轮主循环里所有转移都会被检查，只有「当前状态匹配且时间到」的那条会切换，切换后重置计时起点。状态变量必须是**全局变量**（中断/多处读写要 `volatile`，声明积木默认就是）。
 
 ## 安装
 
