@@ -129,6 +129,24 @@ export const hal_sm = {
     }
 };
 
+export const hal_breath = {
+    init: function () {
+        this.setColour(HUE);
+        this.appendDummyInput("")
+            .appendField('灯')
+            .appendField(new Blockly.FieldDropdown(LED_DROPDOWN), 'LED')
+            .appendField('呼吸，一个来回');
+        this.appendValueInput('PERIOD')
+            .setCheck(Number);
+        this.appendDummyInput("")
+            .appendField('秒');
+        this.setInputsInline(true);
+        this.setPreviousStatement(true, null);
+        this.setNextStatement(true, null);
+        this.setTooltip('非阻塞呼吸灯：占空比 0→1000→0 循环，不占用时间，主循环照常跑。离开这个模式时记得把灯灭掉');
+    }
+};
+
 export const hal_button = {
     init: function () {
         this.setColour(HUE);

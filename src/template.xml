@@ -7,6 +7,9 @@
     <block type="hal_pwm">
       <value name="DUTY"><shadow type="math_number"><field name="NUM">500</field></shadow></value>
     </block>
+    <block type="hal_breath">
+      <value name="PERIOD"><shadow type="math_number"><field name="NUM">2</field></shadow></value>
+    </block>
     <block type="hal_button"></block>
     <block type="hal_button_isr"></block>
     <block type="hal_delay_ms">

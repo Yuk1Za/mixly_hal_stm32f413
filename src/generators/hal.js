@@ -62,6 +62,39 @@ export const hal_delay_us = function (_, generator) {    var us = generator.valu
     return 'hal_delay_us(' + us + ');\n';
 };
 
+/* 呼吸灯：占空比 0 → 1000 → 0 往复。状态放在花括号内的 static 里，
+   每个积木独立，非阻塞（只比较 HAL_GetTick）。一个来回 = 200 步。 */
+export const hal_breath = function (_, generator) {
+    var idx = parseInt(this.getFieldValue('LED'), 10) || 0;
+    var period = generator.valueToCode(this, 'PERIOD', generator.ORDER_ATOMIC) || '2';
+    var m = LED_MAP[idx];
+    ensurePwm(generator, idx);
+    return '/* 呼吸灯：一个来回 ' + period + ' 秒（非阻塞） */\n'
+        + '{\n'
+        + '    static uint32_t s_bt = 0;\n'
+        + '    static int s_duty = 0;\n'
+        + '    static int s_dir = 10;\n'
+        + '    uint32_t s_now = HAL_GetTick();\n'
+        + '    uint32_t s_step = (uint32_t)(((' + period + ') * 1000) / 200);\n'
+        + '    if (s_step < 1U) {\n'
+        + '        s_step = 1U;\n'
+        + '    }\n'
+        + '    if ((uint32_t)(s_now - s_bt) >= s_step) {\n'
+        + '        s_bt = s_now;\n'
+        + '        s_duty += s_dir;\n'
+        + '        if (s_duty >= 1000) {\n'
+        + '            s_duty = 1000;\n'
+        + '            s_dir = -s_dir;\n'
+        + '        }\n'
+        + '        if (s_duty <= 0) {\n'
+        + '            s_duty = 0;\n'
+        + '            s_dir = -s_dir;\n'
+        + '        }\n'
+        + '        __HAL_TIM_SET_COMPARE(&' + m.tim + ', ' + m.ch + ', s_duty);\n'
+        + '    }\n'
+        + '}\n';
+};
+
 export const hal_button = function (_, generator) {
     return ['(HAL_GPIO_ReadPin(GPIOC, USER_Btn_Pin) == GPIO_PIN_SET)', generator.ORDER_EQUALITY];
 };
