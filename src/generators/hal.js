@@ -1,5 +1,3 @@
-import { Variables } from 'blockly/core';
-
 /**
  * 硬件类积木的 HAL 生成器
  * 引脚/定时器分配与 D:\fz\stm32\temp 的 CubeMX 配置对应：
@@ -263,6 +261,14 @@ export const hal_every_do = function (_, generator) {
    一个变量当状态，每个「状态机」积木声明一条转移规则。
    进入某状态时记起点，到点就切到下一状态并重置起点；
    全程只比较 HAL_GetTick()，不占用时间、不阻塞。 */
+/* 把用户填的名字变成合法的 C 标识符：只留字母数字下划线，数字开头补 _ */
+function toCIdent(text) {
+    var s = String(text || '').trim().replace(/[^A-Za-z0-9_]/g, '_');
+    if (!s) s = 'state';
+    if (/^[0-9]/.test(s)) s = '_' + s;
+    return s;
+}
+
 function ensureStateMachine(generator, key) {
     generator.definitions_['hal_sm_' + key] =
         '/* ---- 状态机（非阻塞，靠 HAL_GetTick 推进） ---- */\n'
@@ -287,11 +293,12 @@ function ensureStateMachine(generator, key) {
 }
 
 export const hal_sm = function (_, generator) {
-    var name = generator.variableDB_.getName(this.getFieldValue('VAR'), Variables.NAME_TYPE);
+    var name = toCIdent(this.getFieldValue('VAR'));
     var cur = this.getFieldValue('CUR');
     var ms = this.getFieldValue('MS');
     var next = this.getFieldValue('NEXT');
-    var key = name.replace(/[^A-Za-z0-9_]/g, '_');
-    ensureStateMachine(generator, key);
-    return 'hal_sm_' + key + '(' + name + ', ' + cur + ', ' + ms + 'UL, ' + next + ', &' + name + ');\n';
+    ensureStateMachine(generator, name);
+    /* 记一笔：_parts() 里若发现没有「声明」块，就自动补 volatile int <name> = 0; */
+    generator.definitions_['hal_sm_need_' + name] = '';
+    return 'hal_sm_' + name + '(' + name + ', ' + cur + ', ' + ms + 'UL, ' + next + ', &' + name + ');\n';
 };

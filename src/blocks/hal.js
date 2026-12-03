@@ -103,7 +103,7 @@ export const hal_sm = {
         this.setColour(HUE);
         this.appendDummyInput("")
             .appendField('状态机')
-            .appendField(new Blockly.FieldVariable('state'), 'VAR');
+            .appendField(new Blockly.FieldTextInput('state'), 'VAR');
         this.appendDummyInput("")
             .appendField('状态')
             .appendField(new Blockly.FieldNumber(0, -9999, 9999, 1), 'CUR')
@@ -113,7 +113,7 @@ export const hal_sm = {
             .appendField(new Blockly.FieldNumber(1, -9999, 9999, 1), 'NEXT');
         this.setPreviousStatement(true, null);
         this.setNextStatement(true, null);
-        this.setTooltip('当前状态等于「状态」且持续时间够了，就把变量切到「切到」的值。放主循环里，不用延时');
+        this.setTooltip('变量名直接填英文（如 state），生成器会自动声明 volatile int state = 0；目前状态等于「状态」且持续时间够了就切到「切到」');
     }
 };
 

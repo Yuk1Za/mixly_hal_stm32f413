@@ -103,6 +103,14 @@ export class HalGenerator extends ArduinoGenerator {
         defs += '    return len;\n';
         defs += '}\n';
         defs += '#endif\n';
+        /* 状态机积木用了某个变量名但工程里没有对应的「声明」块时，自动补一句 */
+        Object.keys(this.definitions_ || {}).forEach((k) => {
+            if (k.indexOf('hal_sm_need_') !== 0) return;
+            var nm = k.slice('hal_sm_need_'.length);
+            if (!nm || this.definitions_['var_declare' + nm]) return;
+            defs += 'volatile int ' + nm + ' = 0;   /* 状态机变量，自动补声明 */\n';
+        });
+
         if (definitions.length) {
             defs += '\n' + definitions.join('\n') + '\n';
         }
